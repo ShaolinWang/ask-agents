@@ -94,14 +94,11 @@ struct MarkdownReply: View, Equatable {
         } else if case .codeBlock(let language) = components.first?.kind {
             VStack(alignment: .leading, spacing: 6) {
                 if let language { Text(language).font(.caption).foregroundStyle(.secondary) }
-                ScrollView(.horizontal) {
-                    let code = String(paragraph.content.characters)
-                    Text(verbatim: code.hasSuffix("\n") ? String(code.dropLast()) : code)
-                        .font(.system(.body, design: .monospaced))
-                        .fixedSize(horizontal: true, vertical: false)
-                        .padding(.bottom, 8)
-                        .compactEnclosingScrollIndicators()
-                }
+                let code = String(paragraph.content.characters)
+                Text(verbatim: code.hasSuffix("\n") ? String(code.dropLast()) : code)
+                    .font(.system(.body, design: .monospaced))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, 8)
             }
             .padding([.top, .horizontal], 10)
             .padding(.bottom, 2)
@@ -127,22 +124,27 @@ struct MarkdownReply: View, Equatable {
     }
 
     private func table(_ rows: [[AttributedString]]) -> some View {
-        ScrollView(.horizontal) {
-            Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
-                ForEach(rows.indices, id: \.self) { row in
-                    GridRow {
-                        ForEach(rows[row].indices, id: \.self) { column in
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(rows.indices, id: \.self) { row in
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(rows[row].indices, id: \.self) { column in
+                        HStack(alignment: .top, spacing: 8) {
+                            if row > 0, let header = rows.first, header.indices.contains(column) {
+                                Text(header[column])
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.secondary)
+                                    .frame(width: 90, alignment: .leading)
+                            }
                             Text(rows[row][column])
                                 .font(row == 0 ? .subheadline.weight(.semibold) : .subheadline)
-                                .padding(8)
-                                .frame(minWidth: 84, maxWidth: 190, alignment: .leading)
+                                .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
-                    .background(row.isMultiple(of: 2) ? Color.secondary.opacity(0.09) : .clear)
                 }
+                .padding(8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(row.isMultiple(of: 2) ? Color.secondary.opacity(0.09) : .clear)
             }
-            .fixedSize(horizontal: true, vertical: false)
-            .compactEnclosingScrollIndicators()
         }
     }
 }

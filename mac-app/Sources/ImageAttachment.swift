@@ -99,31 +99,28 @@ struct ImageAttachmentsRow: View {
     var remove: ((ImageAttachment.ID) -> Void)?
 
     var body: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) {
-                ForEach(images) { image in
-                    ZStack(alignment: .topTrailing) {
-                        AttachmentThumbnail(image: image)
-                            .equatable()
-                        if let remove {
-                            Button {
-                                remove(image.id)
-                            } label: {
-                                Image(systemName: "xmark.circle.fill")
-                                    .font(.system(size: 16))
-                                    .symbolRenderingMode(.palette)
-                                    .foregroundStyle(.white, .black.opacity(0.75))
-                            }
-                            .buttonStyle(.plain)
-                            .padding(3)
-                            .accessibilityLabel(language.text("移除 \(image.name)", "Remove \(image.name)"))
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 56, maximum: 56), spacing: 8)], alignment: .leading, spacing: 8) {
+            ForEach(images) { image in
+                ZStack(alignment: .topTrailing) {
+                    AttachmentThumbnail(image: image)
+                        .equatable()
+                    if let remove {
+                        Button {
+                            remove(image.id)
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.system(size: 16))
+                                .symbolRenderingMode(.palette)
+                                .foregroundStyle(.white, .black.opacity(0.75))
                         }
+                        .buttonStyle(.plain)
+                        .padding(3)
+                        .accessibilityLabel(language.text("移除 \(image.name)", "Remove \(image.name)"))
                     }
                 }
             }
         }
-        .frame(height: 56)
-        .scrollIndicators(.hidden)
+        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
     }
 }
 

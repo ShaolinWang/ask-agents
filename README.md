@@ -113,7 +113,7 @@ Set `ASK_AGENTS_CONFIG` or use `--config FILE` in the terminal to select another
 | --- | --- | --- | --- |
 | Codex CLI | `codex` | Text and images | Read-only `app-server` with approval escalation disabled. |
 | TraeX CLI | `traex` | Text and images | Read-only `app-server` with approval escalation disabled. |
-| Claude Code | `claude` | Text and images | Restricted mode with the Read, Glob, and Grep tools. |
+| Claude Code | `claude` | Text and images | Only Read, Glob, and Grep tools are enabled; customizations and permission prompts are disabled without `--restricted`, which hides local login state. |
 | Doubao CLI | `doubao` | Text | macOS `sandbox-exec` with writes limited to CLI state, temporary files, and session setup. |
 
 Use a CLI version that supports the modes shown above. For Doubao, selecting a specific project directory also blocks writes to that directory. Your prompts and attachments go through the selected CLIs to their configured providers.

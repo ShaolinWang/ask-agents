@@ -234,27 +234,24 @@ private struct ConversationView: View {
     private var panes: some View {
         GeometryReader { geometry in
             let agents = visibleAgents
-            let width = max(270, (geometry.size.width - 36 - CGFloat(agents.count - 1) * 12) / CGFloat(agents.count))
-            ScrollView(.horizontal) {
-                HStack(spacing: 12) {
-                    ForEach(agents) { agent in
-                        AgentPane(agent: agent, exchanges: model.current.exchanges,
-                                  exited: model.current.exitedAgents.contains(agent.name),
-                                  canExit: model.canExitAgent(agent.name),
-                                  canRetry: model.canRetryAgent(agent.name),
-                                  onRetry: { model.retryAgent(agent.name) },
-                                  onExit: {
-                                      showingExitedAgents = false
-                                      model.exitAgent(agent.name)
-                                  })
-                        .frame(width: width)
-                    }
+            let width = max(1, (geometry.size.width - 36 - CGFloat(agents.count - 1) * 12) / CGFloat(agents.count))
+            HStack(spacing: 12) {
+                ForEach(agents) { agent in
+                    AgentPane(agent: agent, exchanges: model.current.exchanges,
+                              exited: model.current.exitedAgents.contains(agent.name),
+                              canExit: model.canExitAgent(agent.name),
+                              canRetry: model.canRetryAgent(agent.name),
+                              onRetry: { model.retryAgent(agent.name) },
+                              onExit: {
+                                  showingExitedAgents = false
+                                  model.exitAgent(agent.name)
+                              })
+                    .frame(width: width)
                 }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 14)
-                .frame(height: geometry.size.height)
-                .compactEnclosingScrollIndicators()
             }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 14)
+            .frame(width: geometry.size.width, height: geometry.size.height)
         }
     }
 
@@ -268,15 +265,19 @@ private struct ConversationView: View {
                     .textSelection(.enabled)
                     .accessibilityIdentifier("conversation-error")
             }
-            if !model.current.images.isEmpty {
-                ImageAttachmentsRow(images: model.current.images, remove: model.removeImage)
-            }
             HStack(alignment: .bottom, spacing: 14) {
-                PromptEditor(text: $session.prompt, focusRequest: model.focusRequest,
-                             send: model.sendPrompt, allowImages: model.canAttachImages, addImages: model.addImages)
-                    .frame(height: 63)
-                    .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
-                    .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(.quaternary) }
+                VStack(alignment: .leading, spacing: 0) {
+                    if !model.current.images.isEmpty {
+                        ImageAttachmentsRow(images: model.current.images, remove: model.removeImage)
+                            .padding(.horizontal, 8)
+                            .padding(.top, 8)
+                    }
+                    PromptEditor(text: $session.prompt, focusRequest: model.focusRequest,
+                                 send: model.sendPrompt, allowImages: model.canAttachImages, addImages: model.addImages)
+                        .frame(height: 63)
+                }
+                .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
+                .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(.quaternary) }
 
                 Button(action: model.chooseImages) {
                     Image(systemName: "paperclip")
@@ -506,7 +507,7 @@ private struct AgentPane: View {
                         Text("\(Agent.title(agent.cli)) · \(agent.modelDisplayName(in: language))")
                             .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                     }
-                    Spacer(minLength: 4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     if exited {
                         Text(language.text("已退出", "Left")).font(.caption).foregroundStyle(.secondary)
                     } else if let latest, latest.running {
@@ -635,6 +636,7 @@ private struct PromptEditor: NSViewRepresentable {
 
     func makeNSView(context: Context) -> NSScrollView {
         let scroll = PromptTextView.scrollableTextView()
+        scroll.hasHorizontalScroller = false
         scroll.drawsBackground = false
         scroll.contentView.addSubview(CompactScrollIndicatorView())
         if let editor = scroll.documentView as? PromptTextView {

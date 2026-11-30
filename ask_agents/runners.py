@@ -191,7 +191,7 @@ def command(agent, cwd, resume=None):
         return [
             executable, "--print", "--verbose", "--output-format", "stream-json",
             "--include-partial-messages", "--no-session-persistence", "--no-chrome",
-            "--restricted", "--safe-mode", "--strict-mcp-config",
+            "--safe-mode", "--strict-mcp-config",
             "--mcp-config", '{"mcpServers":{}}', "--tools", "Read,Glob,Grep",
             "--permission-mode", "dontAsk", "--permission-prompts", "none", *model,
         ]

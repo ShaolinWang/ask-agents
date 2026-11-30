@@ -34,7 +34,11 @@ def notice(method, **params):
 expected_images = json.loads(os.environ.get("EXPECTED_IMAGES", "[]"))
 
 if "--print" in sys.argv:
-    assert "--restricted" in sys.argv
+    assert "--restricted" not in sys.argv
+    assert "--safe-mode" in sys.argv
+    assert sys.argv[sys.argv.index("--tools") + 1] == "Read,Glob,Grep"
+    assert sys.argv[sys.argv.index("--permission-mode") + 1] == "dontAsk"
+    assert sys.argv[sys.argv.index("--permission-prompts") + 1] == "none"
     assert sys.argv[sys.argv.index("--input-format") + 1] == "stream-json"
     session_id = "test-claude"
     emit(type="system", subtype="init", session_id=session_id, model="fake-claude")

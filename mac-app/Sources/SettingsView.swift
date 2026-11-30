@@ -291,7 +291,6 @@ private struct AgentEditor: View {
     let duplicate: () -> Void
     let remove: () -> Void
 
-    @State private var showingModels = false
     @State private var showingAdvanced = false
     @State private var catalog: ModelCatalog = .idle
     @State private var catalogRequest: UUID?
@@ -337,23 +336,11 @@ private struct AgentEditor: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(language.text("模型", "Model")).font(.callout.weight(.medium))
-                HStack(spacing: 8) {
-                    Text(verbatim: agent.modelDisplayName(in: language))
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
-                        .padding(.horizontal, 8)
-                        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 6))
-                    Button {
-                        showingModels.toggle()
-                        if case .idle = catalog { fetchModels() }
-                    } label: {
-                        Label(language.text("选择模型", "Choose Model"), systemImage: "list.bullet")
-                    }
-                    .popover(isPresented: $showingModels, arrowEdge: .top) {
-                        ModelPicker(catalog: catalog, selected: agent.model, retry: fetchModels,
-                                    enterManually: showModelID, choose: selectModel)
-                    }
-                }
+                ModelPicker(catalog: catalog, selected: agent.model, retry: fetchModels,
+                            enterManually: showModelID, choose: selectModel)
+            }
+            .onAppear {
+                if case .idle = catalog { fetchModels() }
             }
 
             Divider()
@@ -423,14 +410,12 @@ private struct AgentEditor: View {
     }
 
     private func showModelID() {
-        showingModels = false
         showingAdvanced = true
     }
 
     private func selectModel(_ choice: ModelChoice?) {
         agent.model = choice?.id
         agent.modelName = choice?.label
-        showingModels = false
     }
 
     private func chooseExecutable() {
@@ -448,7 +433,7 @@ private struct AgentEditor: View {
     private func resetCatalog() {
         catalogRequest = nil
         catalog = .idle
-        if showingModels { fetchModels() }
+        fetchModels()
     }
 
     private func fetchModels() {
@@ -482,7 +467,6 @@ private struct ModelPicker: View {
     let choose: (ModelChoice?) -> Void
 
     @State private var query = ""
-    @FocusState private var focused: Bool
 
     private var search: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -497,6 +481,14 @@ private struct ModelPicker: View {
         VStack(alignment: .leading, spacing: 10) {
             searchField
             option(nil)
+            if let selected {
+                switch catalog {
+                case .loaded(let choices) where choices.contains(where: { $0.id == selected }):
+                    EmptyView()
+                default:
+                    option(ModelChoice(id: selected, label: selected))
+                }
+            }
             Divider()
 
             switch catalog {
@@ -524,7 +516,7 @@ private struct ModelPicker: View {
                             }
                             .compactEnclosingScrollIndicators()
                         }
-                        .frame(height: min(CGFloat(results.count) * 35, 245))
+                        .frame(height: min(CGFloat(results.count) * 35, 140))
                     }
                 }
             }
@@ -532,8 +524,6 @@ private struct ModelPicker: View {
                 .buttonStyle(.borderless)
         }
         .padding(13)
-        .frame(width: 340)
-        .onAppear { focused = true }
     }
 
     private var searchField: some View {
@@ -542,7 +532,6 @@ private struct ModelPicker: View {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                     .accessibilityHidden(true)
                 TextField(language.text("搜索模型", "Search models"), text: $query).textFieldStyle(.plain)
-                    .focused($focused)
                     .onSubmit {
                         guard !search.isEmpty, case .loaded(let choices) = catalog else { return }
                         let results = matches(in: choices)

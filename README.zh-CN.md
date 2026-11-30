@@ -113,7 +113,7 @@ Agent 回复期间，可以新建或打开其他会话并发送问题。「历�
 | --- | --- | --- | --- |
 | Codex CLI | `codex` | 文本和图片 | 使用只读 `app-server`，禁用权限提升。 |
 | TraeX CLI | `traex` | 文本和图片 | 使用只读 `app-server`，禁用权限提升。 |
-| Claude Code | `claude` | 文本和图片 | 使用受限模式，提供 Read、Glob、Grep 工具。 |
+| Claude Code | `claude` | 文本和图片 | 仅启用 Read、Glob、Grep 工具；禁用自定义配置和权限弹窗，但不启用会屏蔽本机登录状态的 `--restricted`。 |
 | Doubao CLI | `doubao` | 文本 | 使用 macOS `sandbox-exec`，写入范围限于 CLI 状态、临时文件和会话初始化所需的路径。 |
 
 CLI 版本须支持表中对应的模式。Doubao 选定具体项目目录后，沙盒也会禁止写入该目录。问题和附件会经所选 CLI 发给该 CLI 配置的服务。
